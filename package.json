@@ -1,0 +1,14 @@
+{
+  "name": "sovereign-chess-engine",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "High-performance Bitboard Chess Engine and Classical Modernist Web Application",
+  "scripts": {
+    "start": "node server/server.js",
+    "dev": "node server/server.js",
+    "build:engine": "build.bat"
+  },
+  "keywords": ["chess", "engine", "bitboard", "minimax", "alpha-beta", "uci"],
+  "author": "Antigravity",
+  "license": "MIT"
+}

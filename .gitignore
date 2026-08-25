@@ -1,0 +1,25 @@
+# Build Artifacts
+*.o
+*.obj
+*.exe
+*.log
+*.zip
+build_out.txt
+gpp_err.txt
+gpp_out.txt
+gpp_msg.txt
+
+# Tools & Compilers
+tools/
+w64devkit/
+mingw64/
+
+# Node dependencies
+node_modules/
+package-lock.json
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

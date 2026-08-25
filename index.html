@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sovereign Chess | High Performance Engine</title>
+    <meta name="description" content="High-performance Bitboard Chess Engine with Alpha-Beta Pruning, Transposition Tables, and classical tournament analysis interface.">
+    <link rel="stylesheet" href="src/styles/main.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header class="app-header">
+            <div class="brand-section">
+                <svg class="brand-icon" viewBox="0 0 24 24">
+                    <path d="M19 22H5v-2h14v2M17.5 18H6.5l.85-6.81C6.27 10.59 5.5 9.4 5.5 8c0-1.93 1.57-3.5 3.5-3.5.7 0 1.35.21 1.9.56C11.3 4.41 12 3.5 13 3.5s1.7.91 2.1 1.56c.55-.35 1.2-.56 1.9-.56 1.93 0 3.5 1.57 3.5 3.5 0 1.4-.77 2.59-1.85 3.19L17.5 18z"/>
+                </svg>
+                <h1 class="brand-title">Sovereign Chess</h1>
+                <span class="brand-badge" id="engineTypeBadge">Engine Active</span>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-sm" id="btnSound" title="Toggle Sound">Sound: On</button>
+                <button class="btn btn-sm" id="btnFullscreen" title="Toggle Fullscreen">Fullscreen</button>
+                <button class="btn btn-sm" id="btnFen">FEN</button>
+                <button class="btn btn-sm" id="btnPgn">PGN</button>
+                <button class="btn btn-sm btn-primary" id="btnNewGame">New Game</button>
+            </div>
+        </header>
+
+        <!-- Main Arena Grid -->
+        <main class="main-layout">
+            <!-- Left: Dynamic Evaluation Bar -->
+            <div class="eval-bar-container" id="evalBarContainer"></div>
+
+            <!-- Center: Interactive Chessboard Arena -->
+            <div class="board-arena">
+                <div id="gameResultBanner" class="game-result-banner hidden"></div>
+                <div id="boardContainer"></div>
+                
+                <div class="board-quick-controls">
+                    <button class="btn btn-sm" id="btnFlip">Flip Board</button>
+                    <button class="btn btn-sm" id="btnUndo">Take Back</button>
+                </div>
+            </div>
+
+            <!-- Right: Analysis Dashboard & Match Controls -->
+            <aside class="sidebar-panel">
+                <!-- Engine Analysis HUD -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Engine Analysis</div>
+                        <div class="status-badge">
+                            <span class="status-dot" id="statusDot"></span>
+                            <span id="statusText">White to move</span>
+                        </div>
+                    </div>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-box">
+                            <span class="stat-label">Eval (Pawns)</span>
+                            <span class="stat-val" id="evalScore">0.00</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Search Depth</span>
+                            <span class="stat-val" id="searchDepth">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Nodes Evaluated</span>
+                            <span class="stat-val" id="searchNodes">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">Speed (NPS)</span>
+                            <span class="stat-val" id="searchNps">0k</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <span class="stat-label">Principal Variation (PV)</span>
+                        <div class="pv-box" id="searchPv">-</div>
+                    </div>
+                </div>
+
+                <!-- Match Settings -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Match Settings</div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="form-group">
+                            <label class="form-label" for="modeSelect">Mode</label>
+                            <select class="form-select" id="modeSelect">
+                                <option value="pvai">Player vs AI</option>
+                                <option value="pvp">Pass & Play</option>
+                                <option value="aivai">AI vs AI</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="playAsSelect">Play As</label>
+                            <select class="form-select" id="playAsSelect">
+                                <option value="white">White</option>
+                                <option value="black">Black</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="difficultySelect">Engine Strength</label>
+                        <select class="form-select" id="difficultySelect">
+                            <option value="casual">Casual (Depth 3)</option>
+                            <option value="club" selected>Club Player (Depth 5)</option>
+                            <option value="expert">Expert (Depth 8)</option>
+                            <option value="master">Master (Depth 10)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Move Notation Log -->
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">Move History</div>
+                        <div class="history-controls">
+                            <button class="btn btn-sm btn-icon" id="btnNavStart" title="Start">|&lt;</button>
+                            <button class="btn btn-sm btn-icon" id="btnNavPrev" title="Previous">&lt;</button>
+                            <button class="btn btn-sm btn-icon" id="btnNavNext" title="Next">&gt;</button>
+                            <button class="btn btn-sm btn-icon" id="btnNavEnd" title="Current">&gt;|</button>
+                        </div>
+                    </div>
+
+                    <div class="move-history-container">
+                        <table class="move-history-table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>White</th>
+                                    <th>Black</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- FEN Modal -->
+    <div class="modal-overlay hidden" id="fenModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">FEN Position Setup</div>
+            </div>
+            <textarea class="modal-textarea" id="fenInput" placeholder="Paste FEN position string..."></textarea>
+            <div class="modal-footer">
+                <button class="btn" id="btnFenClose">Cancel</button>
+                <button class="btn btn-primary" id="btnFenApply">Load Position</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PGN Modal -->
+    <div class="modal-overlay hidden" id="pgnModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-title">PGN Game Notation</div>
+            </div>
+            <textarea class="modal-textarea" id="pgnText" readonly></textarea>
+            <div class="modal-footer">
+                <button class="btn" id="btnPgnClose">Close</button>
+                <button class="btn" id="btnPgnDownload">Download .pgn</button>
+                <button class="btn btn-primary" id="btnPgnCopy">Copy to Clipboard</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="src/ui/app.js"></script>
+</body>
+</html>
