@@ -52,6 +52,16 @@ public:
     void makeNullMove();
     void unmakeNullMove();
 
+    // Game phase (0 = pure endgame, 24 = opening)
+    int getGamePhase() const {
+        int phase = 0;
+        phase += bb::popcount(pieces(KNIGHT)) * 1;
+        phase += bb::popcount(pieces(BISHOP)) * 1;
+        phase += bb::popcount(pieces(ROOK)) * 2;
+        phase += bb::popcount(pieces(QUEEN)) * 4;
+        return phase;
+    }
+
     // Draw conditions
     bool isThreefoldRepetition() const;
     bool isFiftyMoveDraw() const { return currentState.halfmoveClock >= 100; }

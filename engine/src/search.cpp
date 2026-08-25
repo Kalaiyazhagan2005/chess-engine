@@ -200,9 +200,16 @@ int Searcher::alphaBeta(Position& pos, int depth, int alpha, int beta, int ply, 
 
     bool inCheck = pos.inCheck();
 
-    // Check extensions
+    // Check & Passed Pawn endgame extensions
     if (inCheck) {
         depth++;
+    } else if (pos.getGamePhase() < 8 && ply < 6) {
+        // Endgame passed pawn promotion race extension
+        Bitboard advancedPawns = (pos.pieces(WHITE, PAWN) & (bb::RANK_6_BB | bb::RANK_7_BB)) |
+                                 (pos.pieces(BLACK, PAWN) & (bb::RANK_2_BB | bb::RANK_3_BB));
+        if (advancedPawns) {
+            depth++;
+        }
     }
 
     // Leaf node -> Quiescence search
@@ -332,7 +339,21 @@ Move Searcher::search(Position& pos, const SearchLimits& limits, std::function<v
     }
 
     Move bestMove = MOVE_NONE;
-    int maxDepth = std::min(limits.depth, 64);
+    int maxDepth = limits.depth;
+
+    // If depth is set to auto/adaptive or default high, scale dynamically by game phase
+    if (maxDepth >= 64 || maxDepth <= 0) {
+        int phase = pos.getGamePhase();
+        if (phase >= 20 || pos.fullmoveNumber() <= 10) {
+            maxDepth = 10; // Opening: breadth-heavy
+        } else if (phase >= 8) {
+            maxDepth = 12; // Middlegame
+        } else {
+            maxDepth = 16; // Endgame: depth-heavy
+        }
+    } else {
+        maxDepth = std::min(maxDepth, 64);
+    }
 
     for (int depth = 1; depth <= maxDepth; ++depth) {
         int score = alphaBeta(pos, depth, -INF, INF, 0, true);

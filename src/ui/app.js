@@ -107,6 +107,9 @@ class ChessApp {
         // Undo Move
         document.getElementById('btnUndo')?.addEventListener('click', () => this.undoMove());
 
+        // Resign
+        document.getElementById('btnResign')?.addEventListener('click', () => this.handlePlayerResign());
+
         // Sound Toggle
         const btnSound = document.getElementById('btnSound');
         btnSound?.addEventListener('click', () => {
@@ -416,6 +419,7 @@ class ChessApp {
         if (info.nodes !== undefined) this.searchNodesEl.textContent = info.nodes.toLocaleString();
         if (info.nps !== undefined) this.searchNpsEl.textContent = (info.nps / 1000).toFixed(0) + 'k';
         if (info.score !== undefined) {
+            this.lastEngineScore = info.score;
             const sideAdjusted = this.position.activeColor === WHITE ? info.score : -info.score;
             this.evalBar.update(sideAdjusted, this.board.isFlipped);
             this.evalScoreEl.textContent = (sideAdjusted / 100).toFixed(2);
@@ -428,6 +432,17 @@ class ChessApp {
         this.statusDotEl.classList.remove('thinking');
         this.statusTextEl.textContent = this.position.activeColor === WHITE ? 'White to move' : 'Black to move';
 
+        // Check if AI resigns in an overwhelmingly lost position (<= -850 cp or forced mate against AI)
+        if (this.gameMode === 'pvai' && this.lastEngineScore !== undefined && this.lastEngineScore <= -850 && this.gameHistory.length >= 10) {
+            const aiSide = this.position.activeColor === WHITE ? 'White' : 'Black';
+            const winner = this.position.activeColor === WHITE ? 'Black' : 'White';
+            soundFx.playEnd();
+            this.gameResultBanner.textContent = `${aiSide} resigns (AI). ${winner} wins!`;
+            this.gameResultBanner.classList.remove('hidden');
+            this.statusTextEl.textContent = `Game Over — ${aiSide} resigns`;
+            return;
+        }
+
         if (!moveStr || moveStr === '0000') return;
 
         const legals = [];
@@ -439,6 +454,18 @@ class ChessApp {
         } else if (legals.length > 0) {
             this.executeMove(legals[0]);
         }
+    }
+
+    handlePlayerResign() {
+        if (!this.gameResultBanner.classList.contains('hidden')) return;
+        const currentSide = this.position.activeColor === WHITE ? 'White' : 'Black';
+        const winner = this.position.activeColor === WHITE ? 'Black' : 'White';
+        soundFx.playEnd();
+        this.gameResultBanner.textContent = `${currentSide} resigns. ${winner} wins!`;
+        this.gameResultBanner.classList.remove('hidden');
+        this.statusTextEl.textContent = `Game Over — ${currentSide} resigns`;
+        this.statusDotEl.classList.remove('thinking');
+        if (this.isAiThinking) this.stopAi();
     }
 
     stopAi() {

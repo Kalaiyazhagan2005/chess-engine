@@ -461,6 +461,15 @@ export class Position {
         return false;
     }
 
+    getGamePhase() {
+        let phase = 0;
+        phase += popcount(this.pieceBb[1] | this.pieceBb[7]) * 1; // Knights
+        phase += popcount(this.pieceBb[2] | this.pieceBb[8]) * 1; // Bishops
+        phase += popcount(this.pieceBb[3] | this.pieceBb[9]) * 2; // Rooks
+        phase += popcount(this.pieceBb[4] | this.pieceBb[10]) * 4; // Queens
+        return phase;
+    }
+
     isFiftyMoveDraw() {
         return this.halfmoveClock >= 100;
     }

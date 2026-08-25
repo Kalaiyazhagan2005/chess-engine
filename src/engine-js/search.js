@@ -132,7 +132,12 @@ export class Searcher {
         if (ply > 0 && pos.isDraw()) return 0;
 
         const inCheck = pos.inCheck();
-        if (inCheck) depth++;
+        if (inCheck) {
+            depth++;
+        } else if (pos.getGamePhase() < 8 && ply < 6) {
+            const advancedPawns = (pos.pieceBb[0] & 0x0000FFFF00000000n) | (pos.pieceBb[6] & 0x00000000FFFF0000n);
+            if (advancedPawns !== 0n) depth++;
+        }
 
         if (depth <= 0) {
             return this.quiescence(pos, alpha, beta, ply);
@@ -273,7 +278,20 @@ export class Searcher {
         }
 
         let bestMove = null;
-        const maxDepth = Math.min(limits.depth || 64, 64);
+        let maxDepth = limits.depth || 64;
+
+        if (maxDepth >= 64 || maxDepth <= 0) {
+            const phase = pos.getGamePhase();
+            if (phase >= 20 || pos.fullmoveNumber <= 10) {
+                maxDepth = 10;
+            } else if (phase >= 8) {
+                maxDepth = 12;
+            } else {
+                maxDepth = 16;
+            }
+        } else {
+            maxDepth = Math.min(maxDepth, 64);
+        }
 
         for (let depth = 1; depth <= maxDepth; depth++) {
             const score = this.alphaBeta(pos, depth, -INF, INF, 0, true);

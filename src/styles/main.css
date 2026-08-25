@@ -59,6 +59,10 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
+.hidden {
+    display: none !important;
+}
+
 /* App Container */
 .app-container {
     max-width: 1240px;

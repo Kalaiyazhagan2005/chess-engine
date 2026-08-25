@@ -127,6 +127,10 @@ class ChessAudio {
         });
     }
 
+    playEnd() {
+        this.playGameEnd();
+    }
+
     toggle() {
         this.enabled = !this.enabled;
         return this.enabled;
