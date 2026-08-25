@@ -149,10 +149,13 @@ class ChessApp {
         const difficultySelect = document.getElementById('difficultySelect');
         difficultySelect?.addEventListener('change', (e) => {
             const val = e.target.value;
-            if (val === 'casual') this.aiDepth = 3;
-            else if (val === 'club') this.aiDepth = 5;
+            if (val === 'casual') this.aiDepth = 4;
+            else if (val === 'club') this.aiDepth = 6;
             else if (val === 'expert') this.aiDepth = 8;
             else if (val === 'master') this.aiDepth = 10;
+            else if (val === 'grandmaster') this.aiDepth = 12;
+            else if (val === 'supergm') this.aiDepth = 14;
+            else if (val === 'deep') this.aiDepth = 16;
         });
 
         // FEN Modal
